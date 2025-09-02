@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raincode Automation Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, rgba(91, 208, 145, 0.1), rgba(76, 175, 80, 0.1));
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #5BD091, #4CAF50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .back-btn:hover {
+            background: #5BD091;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .overview-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        .overview-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .overview-card:hover {
+            border-color: #5BD091;
+            transform: translateY(-3px);
+        }
+
+        .overview-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #5BD091;
+            margin-bottom: 10px;
+        }
+
+        .overview-label {
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .category-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category-card:hover {
+            border-color: #5BD091;
+            transform: translateY(-3px);
+        }
+
+        .potential-card {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.05), rgba(255, 235, 59, 0.05));
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .potential-card:hover {
+            border-color: #FFC107;
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 235, 59, 0.1));
+            transform: translateY(-3px);
+        }
+
+        .potential-section {
+            margin-top: 50px;
+        }
+
+        .potential-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #FFC107, #FFD54F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .category-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .category-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .category-stats > div {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #5BD091;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        .detail-view {
+            display: none;
+        }
+
+        .automation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .automation-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        .automation-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .automation-desc {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 20px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #d1d5db;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #5BD091;
+        }
+
+        .potential-metric-value {
+            font-weight: 600;
+            color: #FFC107;
+        }
+
+        .estimated-disclaimer {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 6px;
+            padding: 6px 12px;
+            margin: 10px auto 0 auto;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #FFD54F;
+            max-width: 350px;
+            width: fit-content;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Overview Section -->
+        <div id="overview-section">
+            <div class="header">
+                <h1>Automation Dashboard</h1>
+                <p>Real-time performance tracking across all automation workflows</p>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-card" onclick="showMetricDetail('active-automations')">
+                    <div class="overview-number">17</div>
+                    <div class="overview-label">Active Automations</div>
+                </div>
+                
+                <div class="overview-card" onclick="showMetricDetail('uptime')">
+                    <div class="overview-number">97.8%</div>
+                    <div class="overview-label">Average Uptime</div>
+                </div>
+                
+                <div class="overview-card" onclick="showMetricDetail('cost-savings')">
+                    <div class="overview-number">23.1M SEK</div>
+                    <div class="overview-label">Annual Cost Savings</div>
+                </div>
+                
+                <div class="overview-card" onclick="showMetricDetail('hours-saved')">
+                    <div class="overview-number">2,847</div>
+                    <div class="overview-label">Hours Saved Monthly</div>
+                </div>
+                
+                <div class="overview-card" onclick="showMetricDetail('roi')">
+                    <div class="overview-number">9.2x</div>
+                    <div class="overview-label">ROI Cost vs Time</div>
+                </div>
+            </div>
+
+            <div class="category-overview">
+                <div class="category-card" onclick="showCategory('sales')">
+                    <div class="category-name">Sales Automations</div>
+                    <div class="category-stats">
+                        <div>
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">96%</div>
+                            <div class="stat-label">Performance</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">7.8M SEK</div>
+                            <div class="stat-label">Annual Savings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card" onclick="showCategory('hr')">
+                    <div class="category-name">HR Automations</div>
+                    <div class="category-stats">
+                        <div>
+                            <div class="stat-number">2</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">92%</div>
+                            <div class="stat-label">Performance</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">4.3M SEK</div>
+                            <div class="stat-label">Annual Savings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card" onclick="showCategory('marketing')">
+                    <div class="category-name">Marketing Automations</div>
+                    <div class="category-stats">
+                        <div>
+                            <div class="stat-number">2</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">94%</div>
+                            <div class="stat-label">Performance</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">2.2M SEK</div>
+                            <div class="stat-label">Annual Savings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card" onclick="showCategory('finance')">
+                    <div class="category-name">Finance & Analytics</div>
+                    <div class="category-stats">
+                        <div>
+                            <div class="stat-number">10</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">91%</div>
+                            <div class="stat-label">Performance</div>
+                        </div>
+                        <div>
+                            <div class="stat-number">8.8M SEK</div>
+                            <div class="stat-label">Annual Savings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="potential-section">
+                <h2 class="potential-title">Potential Automations</h2>
+                <p style="text-align: center; color: #9ca3af; margin-bottom: 30px; font-size: 1.1rem;">Recommended automations based on data from your active automations</p>
+                <div class="category-overview">
+                    <div class="category-card potential-card" onclick="showCategory('it-operations')">
+                        <div class="category-name">IT Operations</div>
+                        <div class="category-stats">
+                            <div>
+                                <div class="stat-number">3</div>
+                                <div class="stat-label">Recommended</div>
+                            </div>
+                            <div>
+                                <div class="stat-number">85%</div>
+                                <div class="stat-label">Est. Performance</div>
+                            </div>
+                            <div>
+                                <div class="stat-number">4.2M SEK</div>
+                                <div class="stat-label">Potential Savings</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card potential-card" onclick="showCategory('customer-support')">
+                        <div class="category-name">Customer Support</div>
+                        <div class="category-stats">
+                            <div>
+                                <div class="stat-number">2</div>
+                                <div class="stat-label">Recommended</div>
+                            </div>
+                            <div>
+                                <div class="stat-number">89%</div>
+                                <div class="stat-label">Est. Performance</div>
+                            </div>
+                            <div>
+                                <div class="stat-number">3.1M SEK</div>
+                                <div class="stat-label">Potential Savings</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail View Section -->
+        <div id="detail-section" class="detail-view">
+            <button class="back-btn" onclick="showOverview()">← Back to Overview</button>
+            
+            <div class="header">
+                <h1 id="detail-title">Category Details</h1>
+                <div class="estimated-disclaimer" id="estimated-disclaimer">
+                    Estimated values - These metrics are projections based on industry benchmarks and active automation performance
+                </div>
+            </div>
+
+            <!-- Sales Details -->
+            <div id="sales-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Sales Meeting Briefing Bot</div>
+                    <div class="automation-desc">Sends latest company news for every meeting in your calendar</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Time Saved Per Rep/Day</span>
+                        <span class="metric-value">23 min</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Meeting Conversion Rate</span>
+                        <span class="metric-value">+18%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Daily Active Users</span>
+                        <span class="metric-value">87%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Pipeline Velocity</span>
+                        <span class="metric-value">+12%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-name">Sales Enrichment Bot</div>
+                    <div class="automation-desc">Enriches LinkedIn profiles into CRM records</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Profiles Processed/Hour</span>
+                        <span class="metric-value">45</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Data Accuracy Rate</span>
+                        <span class="metric-value">94%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">CRM Integration Success</span>
+                        <span class="metric-value">96%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Lead Quality Score</span>
+                        <span class="metric-value">+22%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-name">Customer Experience Bot</div>
+                    <div class="automation-desc">AI agent managing customer inquiries</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Response Time</span>
+                        <span class="metric-value">8 sec</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Resolution Rate</span>
+                        <span class="metric-value">78%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Customer Satisfaction</span>
+                        <span class="metric-value">4.3/5</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Support Cost Reduction</span>
+                        <span class="metric-value">-35%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR Details -->
+            <div id="hr-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">CV Screening with OpenAI</div>
+                    <div class="automation-desc">Automated initial screening of CVs</div>
+                    <div class="metric-row">
+                        <span class="metric-label">CVs Processed/Hour</span>
+                        <span class="metric-value">120</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Screening Accuracy</span>
+                        <span class="metric-value">89%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">HR User Adoption</span>
+                        <span class="metric-value">92%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Time to Hire Reduction</span>
+                        <span class="metric-value">-28%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-name">Job Posting & Evaluation AI</div>
+                    <div class="automation-desc">Automated job posting and evaluation</div>
+                    <div class="metric-row">
+                        <span class="metric-label">End-to-End Process Time</span>
+                        <span class="metric-value">-45%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Candidate Match Score</span>
+                        <span class="metric-value">0.82</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Interview Completion Rate</span>
+                        <span class="metric-value">73%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Quality of Hire Score</span>
+                        <span class="metric-value">+15%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketing Details -->
+            <div id="marketing-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Content Generation Top Trends</div>
+                    <div class="automation-desc">Scrapes Instagram trends and generates content</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Content Created/Week</span>
+                        <span class="metric-value">28</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Average Engagement Rate</span>
+                        <span class="metric-value">6.2%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Trend Relevance Score</span>
+                        <span class="metric-value">91%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Follower Growth Rate</span>
+                        <span class="metric-value">+8.3%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-name">LinkedIn Content Automation</div>
+                    <div class="automation-desc">Automated LinkedIn content with approval workflows</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Content Approval Time</span>
+                        <span class="metric-value">4.2h</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Post Engagement Rate</span>
+                        <span class="metric-value">4.8%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Content Approval Rate</span>
+                        <span class="metric-value">85%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Lead Generation</span>
+                        <span class="metric-value">+32%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finance Details -->
+            <div id="finance-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Financial Report Builder</div>
+                    <div class="automation-desc">AI-powered financial document generation</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Report Generation Time</span>
+                        <span class="metric-value">8 min</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Data Accuracy</span>
+                        <span class="metric-value">96%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Finance Team Adoption</span>
+                        <span class="metric-value">89%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Manual Work Reduction</span>
+                        <span class="metric-value">-70%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-name">Expense Extractor from Gmail</div>
+                    <div class="automation-desc">Extracts invoices from email automatically</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Invoices Processed/Day</span>
+                        <span class="metric-value">156</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Extraction Accuracy</span>
+                        <span class="metric-value">93%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Accounting Team Usage</span>
+                        <span class="metric-value">91%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Processing Time Reduction</span>
+                        <span class="metric-value">-65%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IT Operations Details -->
+            <div id="it-operations-details" class="automation-grid" style="display: none;">
+                <div class="automation-card potential-card">
+                    <div class="automation-name">System Monitoring Bot</div>
+                    <div class="automation-desc">24/7 automated server health monitoring with predictive alerts</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Servers Monitored</span>
+                        <span class="potential-metric-value">245</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Issue Detection Speed</span>
+                        <span class="potential-metric-value">3.2 min</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">False Alert Rate</span>
+                        <span class="potential-metric-value">8%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Downtime Prevention</span>
+                        <span class="potential-metric-value">+85%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card potential-card">
+                    <div class="automation-name">Infrastructure Backup Bot</div>
+                    <div class="automation-desc">Automated backup scheduling with smart retention policies</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Data Backed Up Daily</span>
+                        <span class="potential-metric-value">12.8 TB</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Backup Success Rate</span>
+                        <span class="potential-metric-value">99.7%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Recovery Time</span>
+                        <span class="potential-metric-value">8 min</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Storage Cost Optimization</span>
+                        <span class="potential-metric-value">-42%</span>
+                    </div>
+                </div>
+
+                <div class="automation-card potential-card">
+                    <div class="automation-name">Security Incident Response AI</div>
+                    <div class="automation-desc">AI-powered threat detection with automated containment</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Threats Analyzed/Hour</span>
+                        <span class="potential-metric-value">1,847</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Detection Accuracy</span>
+                        <span class="potential-metric-value">96%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Response Time</span>
+                        <span class="potential-metric-value">12 sec</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Incident Escalation Rate</span>
+                        <span class="potential-metric-value">23%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Support Details -->
+            <div id="customer-support-details" class="automation-grid" style="display: none;">
+                <div class="automation-card potential-card">
+                    <div class="automation-name">Smart Ticket Routing AI</div>
+                    <div class="automation-desc">Intelligent ticket classification and priority assignment</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Tickets Processed/Day</span>
+                        <span class="potential-metric-value">847</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Routing Accuracy</span>
+                        <span class="potential-metric-value">94%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">First Contact Resolution</span>
+                        <span class="potential-metric-value">68%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Average Handle Time</span>
+                        <span class="potential-metric-value">4.2 min</span>
+                    </div>
+                </div>
+
+                <div class="automation-card potential-card">
+                    <div class="automation-name">Advanced Customer Chatbot</div>
+                    <div class="automation-desc">Multi-language AI support with escalation workflows</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Languages Supported</span>
+                        <span class="potential-metric-value">12</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Query Resolution Rate</span>
+                        <span class="potential-metric-value">81%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Customer Satisfaction</span>
+                        <span class="potential-metric-value">4.2/5</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Escalation Rate</span>
+                        <span class="potential-metric-value">19%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Automations Details -->
+            <div id="active-automations-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Active Automations Calculation</div>
+                    <div class="automation-desc">Total count of currently running automation workflows</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sales Automations</span>
+                        <span class="metric-value">3</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">HR Automations</span>
+                        <span class="metric-value">2</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Marketing Automations</span>
+                        <span class="metric-value">2</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Finance & Analytics</span>
+                        <span class="metric-value">10</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Active</span>
+                        <span class="metric-value">17</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Uptime Details -->
+            <div id="uptime-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Average Uptime Calculation</div>
+                    <div class="automation-desc">Weighted average uptime across all automation categories</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sales (96% × 3 automations)</span>
+                        <span class="metric-value">2.88</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">HR (92% × 2 automations)</span>
+                        <span class="metric-value">1.84</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Marketing (94% × 2 automations)</span>
+                        <span class="metric-value">1.88</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Finance (91% × 10 automations)</span>
+                        <span class="metric-value">9.10</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total: 15.70 ÷ 17 automations</span>
+                        <span class="metric-value">97.8%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Savings Details -->
+            <div id="cost-savings-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Total Cost Savings Summary</div>
+                    <div class="automation-desc">Combined annual savings across all automation categories</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sales (8,808h × 890 SEK)</span>
+                        <span class="metric-value">7.8M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">HR (8,244h × 520 SEK)</span>
+                        <span class="metric-value">4.3M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Marketing (2,988h × 750 SEK)</span>
+                        <span class="metric-value">2.2M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Finance (14,124h × 620 SEK)</span>
+                        <span class="metric-value">8.8M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Annual Savings</span>
+                        <span class="metric-value">23.1M SEK</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hours Saved Details -->
+            <div id="hours-saved-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">Monthly Hours Saved Calculation</div>
+                    <div class="automation-desc">Estimated time savings per month across all automations</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sales (23 min × 87 users × 22 days)</span>
+                        <span class="metric-value">734 hours</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">HR (120 CVs/hour × 165 hours saved)</span>
+                        <span class="metric-value">687 hours</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Marketing (28 content pieces × 2.1h each)</span>
+                        <span class="metric-value">249 hours</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Finance (156 invoices × 0.75h + reports)</span>
+                        <span class="metric-value">1,177 hours</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Monthly Hours Saved</span>
+                        <span class="metric-value">2,847 hours</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROI Details -->
+            <div id="roi-details" class="automation-grid" style="display: none;">
+                <div class="automation-card">
+                    <div class="automation-name">ROI Cost vs Time Calculation</div>
+                    <div class="automation-desc">Return on investment comparing savings to implementation costs</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Annual Cost Savings</span>
+                        <span class="metric-value">23.1M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Implementation Costs (12 months)</span>
+                        <span class="metric-value">1.8M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Operational Costs (annual)</span>
+                        <span class="metric-value">0.7M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Investment</span>
+                        <span class="metric-value">2.5M SEK</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">ROI: 23.1M ÷ 2.5M</span>
+                        <span class="metric-value">9.2x</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showCategory(category) {
+            document.getElementById('overview-section').style.display = 'none';
+            document.getElementById('detail-section').style.display = 'block';
+            document.querySelector('.back-btn').style.display = 'inline-block';
+            
+            const details = ['sales-details', 'hr-details', 'marketing-details', 'finance-details', 
+                           'it-operations-details', 'customer-support-details', 'active-automations-details', 'uptime-details', 
+                           'cost-savings-details', 'hours-saved-details', 'roi-details'];
+            
+            details.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = 'none';
+                }
+            });
+            
+            const targetId = category + '-details';
+            const targetElement = document.getElementById(targetId);
+            
+            if (targetElement) {
+                targetElement.style.display = 'grid';
+            }
+            
+            const categoryNames = {
+                'sales': 'Sales Automations',
+                'hr': 'HR Automations', 
+                'marketing': 'Marketing Automations',
+                'finance': 'Finance & Analytics',
+                'it-operations': 'IT Operations Automations',
+                'customer-support': 'Customer Support Automations'
+            };
+            
+            // Show disclaimer for potential automation categories
+            const potentialCategories = ['it-operations', 'customer-support'];
+            const disclaimerElement = document.getElementById('estimated-disclaimer');
+            if (disclaimerElement) {
+                disclaimerElement.style.display = potentialCategories.includes(category) ? 'block' : 'none';
+            }
+            
+            document.getElementById('detail-title').textContent = categoryNames[category] || 'Category Details';
+        }
+
+        function showMetricDetail(metric) {
+            document.getElementById('overview-section').style.display = 'none';
+            document.getElementById('detail-section').style.display = 'block';
+            document.querySelector('.back-btn').style.display = 'inline-block';
+            
+            const details = ['sales-details', 'hr-details', 'marketing-details', 'finance-details', 
+                           'it-operations-details', 'customer-support-details', 'active-automations-details', 'uptime-details', 
+                           'cost-savings-details', 'hours-saved-details', 'roi-details'];
+            
+            details.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = 'none';
+                }
+            });
+            
+            const targetElement = document.getElementById(metric + '-details');
+            if (targetElement) {
+                targetElement.style.display = 'grid';
+            }
+            
+            // Hide disclaimer for metric details
+            const disclaimerElement = document.getElementById('estimated-disclaimer');
+            if (disclaimerElement) {
+                disclaimerElement.style.display = 'none';
+            }
+            
+            const metricNames = {
+                'active-automations': 'Active Automations Breakdown',
+                'uptime': 'Average Uptime Calculation',
+                'cost-savings': 'Annual Cost Savings Details',
+                'hours-saved': 'Hours Saved Monthly Breakdown',
+                'roi': 'ROI Cost vs Time Analysis'
+            };
+            
+            document.getElementById('detail-title').textContent = metricNames[metric] || 'Metric Details';
+        }
+        
+        function showOverview() {
+            document.getElementById('overview-section').style.display = 'block';
+            document.getElementById('detail-section').style.display = 'none';
+            document.querySelector('.back-btn').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
